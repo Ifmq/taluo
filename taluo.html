@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>赛博塔罗 - 数字化神秘学体验</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .game-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .question-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            margin-bottom: 20px;
+            transition: border-color 0.3s;
+        }
+
+        .question-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .spread-selector {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .spread-option {
+            padding: 10px 20px;
+            border: 2px solid #667eea;
+            border-radius: 25px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .spread-option:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .spread-option.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .shuffle-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: transform 0.3s;
+            margin-bottom: 30px;
+        }
+
+        .shuffle-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .cards-container {
+            display: grid;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .single-spread {
+            display: flex;
+            justify-content: center;
+        }
+
+        .three-card-spread {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .celtic-cross-spread {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .card {
+            width: 120px;
+            height: 180px;
+            background: linear-gradient(45deg, #2c3e50, #34495e);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .card.flipped {
+            background: linear-gradient(45deg, #f39c12, #e67e22);
+        }
+
+        .card.reversed {
+            transform: rotate(180deg);
+        }
+
+        .card-content {
+            text-align: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .card-name {
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .card-number {
+            font-size: 18px;
+        }
+
+        .interpretation {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+            border-left: 5px solid #667eea;
+        }
+
+        .interpretation h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .card-interpretation {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .card-interpretation h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .card-interpretation p {
+            line-height: 1.6;
+            color: #555;
+        }
+
+        .reversed-indicator {
+            color: #e74c3c;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            font-size: 1.2rem;
+            color: #667eea;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .three-card-spread {
+                grid-template-columns: 1fr;
+            }
+            
+            .celtic-cross-spread {
+                grid-template-columns: repeat(2, 1fr);
+                grid-template-rows: repeat(6, 1fr);
+            }
+            
+            .card {
+                width: 100px;
+                height: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔮 赛博塔罗</h1>
+            <p>传统神秘学与现代技术的完美融合</p>
+        </div>
+
+        <div class="game-section">
+            <h2>📝 请提出您的问题</h2>
+            <textarea class="question-input" placeholder="在这里输入您想要占卜的问题...例如：我的事业发展如何？" rows="3"></textarea>
+
+            <h3>🎴 选择牌阵</h3>
+            <div class="spread-selector">
+                <div class="spread-option active" data-spread="single">单张牌阵</div>
+                <div class="spread-option" data-spread="three">三张牌阵</div>
+                <div class="spread-option" data-spread="celtic">凯尔特十字</div>
+            </div>
+
+            <button class="shuffle-btn" onclick="shuffleAndDeal()">🔄 洗牌并抽牌</button>
+
+            <div id="cards-container" class="cards-container"></div>
+
+            <div id="interpretation" class="interpretation" style="display: none;">
+                <h3>🔮 塔罗解读</h3>
+                <div id="interpretation-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 塔罗牌数据 - 22张大阿尔卡那牌
+        const tarotCards = [
+            {
+                number: 0,
+                name: "愚者",
+                upright: "新的开始、冒险、纯真、自发性、自由",
+                reversed: "鲁莽、不负责任、过度冒险、缺乏计划"
+            },
+            {
+                number: 1,
+                name: "魔术师",
+                upright: "创造力、技能、意志力、自信、机会",
+                reversed: "技能不足、机会错失、缺乏自信、滥用权力"
+            },
+            {
+                number: 2,
+                name: "女祭司",
+                upright: "直觉、神秘、内在知识、智慧、洞察力",
+                reversed: "隐藏的动机、表面性、缺乏理解、混乱"
+            },
+            {
+                number: 3,
+                name: "女皇",
+                upright: "丰收、母性、创造力、自然、富足",
+                reversed: "过度保护、依赖、缺乏成长、停滞"
+            },
+            {
+                number: 4,
+                name: "皇帝",
+                upright: "权威、领导力、控制、结构、稳定",
+                reversed: "专制、僵化、缺乏灵活性、过度控制"
+            },
+            {
+                number: 5,
+                name: "教皇",
+                upright: "传统、精神指导、教育、信仰、道德",
+                reversed: "教条、限制、缺乏独立思考、叛逆"
+            },
+            {
+                number: 6,
+                name: "恋人",
+                upright: "爱情、和谐、关系、选择、价值观",
+                reversed: "不和谐、价值观冲突、分离、优柔寡断"
+            },
+            {
+                number: 7,
+                name: "战车",
+                upright: "胜利、意志力、决心、成功、控制",
+                reversed: "失控、缺乏方向、侵略性、失败"
+            },
+            {
+                number: 8,
+                name: "力量",
+                upright: "内在力量、勇气、耐心、控制、魅力",
+                reversed: "自我怀疑、缺乏信心、软弱、失控"
+            },
+            {
+                number: 9,
+                name: "隐者",
+                upright: "内省、寻找、指导、智慧、孤独",
+                reversed: "孤独、缺乏指导、迷失方向、拒绝帮助"
+            },
+            {
+                number: 10,
+                name: "命运之轮",
+                upright: "变化、周期、命运、转折点、机会",
+                reversed: "坏运气、阻力、不必要的改变、停滞"
+            },
+            {
+                number: 11,
+                name: "正义",
+                upright: "公平、真理、诚实、因果、平衡",
+                reversed: "不公、不诚实、不平衡、偏见"
+            },
+            {
+                number: 12,
+                name: "倒吊人",
+                upright: "牺牲、暂停、新视角、启蒙、放下",
+                reversed: "停滞、拖延、抵抗、无意义的牺牲"
+            },
+            {
+                number: 13,
+                name: "死神",
+                upright: "结束、变化、转变、过渡、释放",
+                reversed: "抗拒改变、停滞、无法放手、恐惧"
+            },
+            {
+                number: 14,
+                name: "节制",
+                upright: "平衡、适度、耐心、和谐、融合",
+                reversed: "不平衡、过度、缺乏耐心、冲突"
+            },
+            {
+                number: 15,
+                name: "恶魔",
+                upright: "束缚、物质主义、欲望、阴影、诱惑",
+                reversed: "释放、摆脱束缚、面对恐惧、觉醒"
+            },
+            {
+                number: 16,
+                name: "高塔",
+                upright: "突然变化、混乱、启示、崩塌、解放",
+                reversed: "避免灾难、恐惧改变、压抑"
+            },
+            {
+                number: 17,
+                name: "星星",
+                upright: "希望、信心、目的、更新、灵感",
+                reversed: "缺乏信心、绝望、失去信心、悲观"
+            },
+            {
+                number: 18,
+                name: "月亮",
+                upright: "直觉、潜意识、恐惧、幻想、神秘",
+                reversed: "释放恐惧、隐藏的动机、内在混乱"
+            },
+            {
+                number: 19,
+                name: "太阳",
+                upright: "快乐、活力、成功、真理、乐观",
+                reversed: "暂时抑郁、缺乏信心、过度乐观"
+            },
+            {
+                number: 20,
+                name: "审判",
+                upright: "重生、内在呼唤、释放、觉醒、救赎",
+                reversed: "自我怀疑、拒绝改变、内在冲突"
+            },
+            {
+                number: 21,
+                name: "世界",
+                upright: "完成、整合、成就、旅行、和谐",
+                reversed: "缺乏完成、延迟、不完整、缺乏和谐"
+            }
+        ];
+
+        let currentSpread = 'single';
+        let selectedCards = [];
+
+        // 牌阵选择
+        document.querySelectorAll('.spread-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.spread-option').forEach(opt => opt.classList.remove('active'));
+                this.classList.add('active');
+                currentSpread = this.dataset.spread;
+                resetGame();
+            });
+        });
+
+        // 洗牌并抽牌
+        function shuffleAndDeal() {
+            const question = document.querySelector('.question-input').value.trim();
+            if (!question) {
+                alert('请先输入您的问题！');
+                return;
+            }
+
+            resetGame();
+            
+            // 模拟洗牌过程
+            const container = document.getElementById('cards-container');
+            container.innerHTML = '<div class="loading">正在洗牌中... 🔮</div>';
+            
+            setTimeout(() => {
+                dealCards();
+            }, 1500);
+        }
+
+        // 发牌
+        function dealCards() {
+            const container = document.getElementById('cards-container');
+            container.innerHTML = '';
+            
+            let cardCount = 1;
+            if (currentSpread === 'three') cardCount = 3;
+            if (currentSpread === 'celtic') cardCount = 10;
+            
+            selectedCards = [];
+            
+            // 随机选择卡片
+            for (let i = 0; i < cardCount; i++) {
+                const randomIndex = Math.floor(Math.random() * tarotCards.length);
+                const card = tarotCards[randomIndex];
+                const isReversed = Math.random() > 0.5;
+                
+                selectedCards.push({
+                    ...card,
+                    isReversed: isReversed
+                });
+            }
+            
+            // 创建卡片元素
+            if (currentSpread === 'single') {
+                container.className = 'cards-container single-spread';
+                createCardElement(selectedCards[0], 0);
+            } else if (currentSpread === 'three') {
+                container.className = 'cards-container three-card-spread';
+                selectedCards.forEach((card, index) => {
+                    createCardElement(card, index);
+                });
+            } else if (currentSpread === 'celtic') {
+                container.className = 'cards-container celtic-cross-spread';
+                selectedCards.forEach((card, index) => {
+                    createCardElement(card, index);
+                });
+            }
+        }
+
+        // 创建卡片元素
+        function createCardElement(card, index) {
+            const container = document.getElementById('cards-container');
+            const cardElement = document.createElement('div');
+            cardElement.className = 'card';
+            cardElement.onclick = () => flipCard(cardElement, card, index);
+            
+            cardElement.innerHTML = `
+                <div class="card-content">
+                    <div class="card-number">${card.number}</div>
+                    <div class="card-name">${card.name}</div>
+                </div>
+            `;
+            
+            container.appendChild(cardElement);
+        }
+
+        // 翻牌
+        function flipCard(cardElement, card, index) {
+            if (cardElement.classList.contains('flipped')) return;
+            
+            cardElement.classList.add('flipped');
+            if (card.isReversed) {
+                cardElement.classList.add('reversed');
+            }
+            
+            // 检查是否所有卡片都已翻开
+            const flippedCards = document.querySelectorAll('.card.flipped');
+            const totalCards = selectedCards.length;
+            
+            if (flippedCards.length === totalCards) {
+                setTimeout(() => {
+                    showInterpretation();
+                }, 1000);
+            }
+        }
+
+        // 显示解读
+        function showInterpretation() {
+            const interpretation = document.getElementById('interpretation');
+            const content = document.getElementById('interpretation-content');
+            
+            let html = '';
+            
+            if (currentSpread === 'single') {
+                html = generateSingleCardInterpretation(selectedCards[0]);
+            } else if (currentSpread === 'three') {
+                html = generateThreeCardInterpretation(selectedCards);
+            } else if (currentSpread === 'celtic') {
+                html = generateCelticCrossInterpretation(selectedCards);
+            }
+            
+            content.innerHTML = html;
+            interpretation.style.display = 'block';
+            interpretation.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 单张牌解读
+        function generateSingleCardInterpretation(card) {
+            const meaning = card.isReversed ? card.reversed : card.upright;
+            const position = card.isReversed ? '逆位' : '正位';
+            
+            return `
+                <div class="card-interpretation">
+                    <h4>${card.name} (${position})</h4>
+                    <p><strong>含义：</strong>${meaning}</p>
+                    <p><strong>建议：</strong>这张牌提醒您${card.isReversed ? '需要反思和调整' : '保持当前的方向和态度'}。</p>
+                </div>
+            `;
+        }
+
+        // 三张牌解读
+        function generateThreeCardInterpretation(cards) {
+            const positions = ['过去', '现在', '未来'];
+            let html = '';
+            
+            cards.forEach((card, index) => {
+                const meaning = card.isReversed ? card.reversed : card.upright;
+                const position = card.isReversed ? '逆位' : '正位';
+                
+                html += `
+                    <div class="card-interpretation">
+                        <h4>${positions[index]}: ${card.name} (${position})</h4>
+                        <p><strong>含义：</strong>${meaning}</p>
+                        <p><strong>解读：</strong>在${positions[index]}的时期，您${meaning}。</p>
+                    </div>
+                `;
+            });
+            
+            html += `
+                <div class="card-interpretation">
+                    <h4>整体解读</h4>
+                    <p>从过去到现在再到未来，这个牌阵展现了您人生旅程的连续性。建议您${getOverallAdvice(cards)}。</p>
+                </div>
+            `;
+            
+            return html;
+        }
+
+        // 凯尔特十字解读
+        function generateCelticCrossInterpretation(cards) {
+            const positions = [
+                '中心问题', '挑战', '过去基础', '未来影响', 
+                '可能结果', '即将发生', '自我认知', '外部影响', 
+                '希望与恐惧', '最终结果'
+            ];
+            
+            let html = '';
+            
+            cards.forEach((card, index) => {
+                const meaning = card.isReversed ? card.reversed : card.upright;
+                const position = card.isReversed ? '逆位' : '正位';
+                
+                html += `
+                    <div class="card-interpretation">
+                        <h4>${positions[index]}: ${card.name} (${position})</h4>
+                        <p><strong>含义：</strong>${meaning}</p>
+                    </div>
+                `;
+            });
+            
+            return html;
+        }
+
+        // 获取整体建议
+        function getOverallAdvice(cards) {
+            const reversedCount = cards.filter(card => card.isReversed).length;
+            const positiveCards = cards.filter(card => !card.isReversed);
+            
+            if (reversedCount > cards.length / 2) {
+                return '需要更多的反思和调整，当前可能面临一些挑战，但这些都是成长的机会。';
+            } else if (positiveCards.length > cards.length / 2) {
+                return '保持积极的态度，当前的趋势是正向的，继续努力会有好的结果。';
+            } else {
+                return '保持平衡，既有机遇也有挑战，需要智慧地处理各种情况。';
+            }
+        }
+
+        // 重置游戏
+        function resetGame() {
+            document.getElementById('interpretation').style.display = 'none';
+            selectedCards = [];
+        }
+
+        // 页面加载完成后的初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🔮 赛博塔罗已启动');
+            console.log('基于荣格集体潜意识理论与现代编程技术的融合');
+        });
+    </script>
+</body>
+</html>
